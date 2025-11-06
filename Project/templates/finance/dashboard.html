@@ -1,0 +1,157 @@
+{% extends 'finance/base.html' %}
+{% block title %}Dashboard · Spendnote{% endblock %}
+{% block content %}
+<h1 class="text-4xl font-bold bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent mb-2">Dashboard</h1>
+<p class="text-gray-400 mb-6">Your financial overview</p>
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-4">
+  <div class="glass rounded-xl p-6 glow border border-gray-800">
+    <div class="text-gray-400 text-sm mb-2">Total Spent (This Month)</div>
+    <div class="text-3xl font-bold bg-gradient-to-r from-red-400 to-pink-400 bg-clip-text text-transparent">₹{{ total_spent|floatformat:2 }}</div>
+  </div>
+
+  <div class="glass rounded-xl p-6 glow border border-gray-800">
+    <div class="text-gray-400 text-sm mb-2">Active Budgets</div>
+    <div class="text-3xl font-bold bg-gradient-to-r from-green-400 to-emerald-400 bg-clip-text text-transparent">{{ budgets|length }}</div>
+  </div>
+
+  <div class="glass rounded-xl p-6 glow border border-gray-800">
+    <div class="text-gray-400 text-sm mb-2">Categories Spent</div>
+    <div class="text-3xl font-bold bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent">{{ cat_labels|length }}</div>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+  <div class="glass rounded-xl p-6 glow border border-gray-800">
+    <h2 class="font-semibold text-xl mb-4 text-gray-100">Spending by Category</h2>
+    <div style="position: relative; height: 300px;">
+      <canvas id="pieChart"></canvas>
+    </div>
+  </div>
+  <div class="glass rounded-xl p-6 glow border border-gray-800">
+    <h2 class="font-semibold text-xl mb-4 text-gray-100">Monthly Spending Trend</h2>
+    <div style="position: relative; height: 300px;">
+      <canvas id="lineChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="glass rounded-xl p-6 glow border border-gray-800 mt-6">
+  <h2 class="font-semibold text-xl mb-4 text-gray-100">Budget vs Actual</h2>
+  <div class="space-y-3">
+    {% for b in budgets %}
+      <div>
+        <div class="flex justify-between text-sm">
+          <div class="font-medium text-gray-200">{{ b.category }}</div>
+          <div class="text-gray-400">₹{{ b.spent|floatformat:2 }} / ₹{{ b.limit|floatformat:2 }}</div>
+        </div>
+        <div class="w-full bg-gray-800 rounded-full h-3 mt-2">
+          <div class="bg-gradient-to-r from-indigo-500 to-purple-500 h-3 rounded-full transition-all duration-500" style="width: {{ b.percent }}%"></div>
+        </div>
+      </div>
+    {% empty %}
+      <div class="text-gray-500">No active budgets right now.</div>
+    {% endfor %}
+  </div>
+</div>
+
+<script>
+  const catLabels = {{ cat_labels|safe }};
+  const catValues = {{ cat_values|safe }};
+  const trendLabels = {{ trend_labels|safe }};
+  const trendValues = {{ trend_values|safe }};
+
+  if (document.getElementById('pieChart')) {
+    new Chart(document.getElementById('pieChart'), {
+      type: 'pie',
+      data: { 
+        labels: catLabels, 
+        datasets: [{ 
+          data: catValues, 
+            backgroundColor: [
+              'rgba(99, 102, 241, 0.8)',
+              'rgba(236, 72, 153, 0.8)',
+              'rgba(34, 197, 94, 0.8)',
+              'rgba(249, 115, 22, 0.8)',
+              'rgba(6, 182, 212, 0.8)',
+              'rgba(168, 85, 247, 0.8)',
+              'rgba(251, 191, 36, 0.8)'
+            ],
+            borderColor: 'rgba(255, 255, 255, 0.1)',
+            borderWidth: 2
+        }] 
+      },
+      options: { 
+        responsive: true, 
+        maintainAspectRatio: false,
+        plugins: {
+            legend: { 
+              position: 'bottom',
+              labels: {
+                color: '#d1d5db',
+                padding: 15,
+                font: { size: 12 }
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${ctx.label}: ₹${(ctx.parsed ?? ctx.raw).toLocaleString(undefined, { maximumFractionDigits: 2 })}`
+              }
+            }
+        }
+      }
+    });
+  }
+
+  if (document.getElementById('lineChart')) {
+    new Chart(document.getElementById('lineChart'), {
+      type: 'line',
+      data: { 
+        labels: trendLabels, 
+        datasets: [{ 
+          label: 'Spending', 
+          data: trendValues, 
+            borderColor: 'rgba(139, 92, 246, 1)',
+            backgroundColor: 'rgba(139, 92, 246, 0.2)',
+          fill: true, 
+            tension: 0.4,
+            borderWidth: 3,
+            pointBackgroundColor: 'rgba(168, 85, 247, 1)',
+            pointBorderColor: '#fff',
+            pointBorderWidth: 2,
+            pointRadius: 5,
+            pointHoverRadius: 7
+        }] 
+      },
+      options: { 
+        responsive: true, 
+        maintainAspectRatio: false,
+        plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: 'rgba(0, 0, 0, 0.8)',
+              titleColor: '#fff',
+              bodyColor: '#d1d5db',
+              borderColor: 'rgba(139, 92, 246, 0.5)',
+              borderWidth: 1,
+              callbacks: {
+                label: (ctx) => `₹${(ctx.parsed?.y ?? ctx.raw).toLocaleString(undefined, { maximumFractionDigits: 2 })}`
+              }
+            }
+        },
+        scales: {
+            y: { 
+              beginAtZero: true,
+              grid: { color: 'rgba(255, 255, 255, 0.05)' },
+              ticks: { color: '#9ca3af' }
+            },
+            x: {
+              grid: { color: 'rgba(255, 255, 255, 0.05)' },
+              ticks: { color: '#9ca3af' }
+            }
+        }
+      }
+    });
+  }
+</script>
+{% endblock %}

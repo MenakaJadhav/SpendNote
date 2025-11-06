@@ -1,0 +1,23 @@
+{% extends 'finance/base.html' %}
+{% block title %}Sign Up · Spendnote{% endblock %}
+{% block content %}
+<div class="max-w-xl">
+  <div class="glass rounded-xl p-8 glow border border-gray-800">
+    <h1 class="text-3xl font-bold bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent mb-6">Create Your Account</h1>
+    <form method="post" class="space-y-4">
+      {% csrf_token %}
+      {% for field in form %}
+        <div>
+          <label class="block text-sm font-medium text-gray-300 mb-1">{{ field.label }}</label>
+          <input type="{{ field.field.widget.input_type }}" name="{{ field.name }}" class="w-full bg-gray-900 border border-gray-700 rounded-lg px-4 py-3 text-gray-100 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-50" {% if field.field.required %}required{% endif %}>
+          {% if field.errors %}<div class="text-sm text-red-400 mt-1">{{ field.errors }}</div>{% endif %}
+          {% if field.help_text %}<div class="text-xs text-gray-500 mt-1">{{ field.help_text }}</div>{% endif %}
+        </div>
+      {% endfor %}
+      <button class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white rounded-lg px-6 py-3 font-medium transition-all duration-200 glow">Sign Up</button>
+    </form>
+  </div>
+  <p class="text-sm text-gray-400 mt-4 text-center">Already have an account? <a href="{% url 'login' %}" class="text-indigo-400 hover:text-indigo-300 font-medium">Login</a></p>
+  
+</div>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends 'finance/base.html' %}
+{% block title %}Import CSV · Spendnote{% endblock %}
+{% block content %}
+<h1 class="text-4xl font-bold bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent mb-2">Import Expenses</h1>
+<p class="text-gray-400 mb-6">Bulk upload your financial data</p>
+
+<div class="max-w-2xl mt-4">
+  <div class="glass rounded-xl p-6 glow border border-gray-800">
+    <h2 class="font-semibold text-xl mb-4 text-gray-100">Upload CSV File</h2>
+    <form method="post" enctype="multipart/form-data" class="space-y-4">
+      {% csrf_token %}
+      <div>
+        <label class="block text-sm font-medium mb-2 text-gray-300">Choose File</label>
+        <input type="file" name="file" accept=".csv" class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-gray-100 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-indigo-600 file:text-white file:cursor-pointer hover:file:bg-indigo-700" required>
+      </div>
+      <button class="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white rounded-lg px-6 py-3 font-medium transition-all duration-200 glow">Import</button>
+    </form>
+  </div>
+
+  <div class="glass rounded-lg p-6 mt-6 border border-indigo-500/30 glow">
+    <h3 class="font-semibold text-indigo-400 mb-3">📋 CSV Format</h3>
+    <p class="text-sm text-gray-300 mb-3">Your CSV must have these columns (header row required):</p>
+    <ul class="list-disc list-inside text-sm text-gray-400 space-y-1">
+      <li><strong>date</strong> - ISO format preferred (YYYY-MM-DD), e.g., 2025-11-01</li>
+      <li><strong>amount</strong> - Decimal number, e.g., 19.99</li>
+      <li><strong>category</strong> - Category name (auto-created if doesn't exist)</li>
+      <li><strong>description</strong> - Any text</li>
+    </ul>
+    <div class="mt-4 bg-gray-900 border border-gray-700 rounded-lg p-4 text-xs font-mono">
+      <div class="text-gray-500 mb-1">date,amount,category,description</div>
+      <div class="text-green-400">2025-11-01,12.50,Groceries,Milk and bread</div>
+      <div class="text-green-400">2025-11-02,30.00,Transport,Bus pass</div>
+      <div class="text-green-400">2025-11-05,125.00,Rent,Monthly rent payment</div>
+    </div>
+  </div>
+</div>
+{% endblock %}

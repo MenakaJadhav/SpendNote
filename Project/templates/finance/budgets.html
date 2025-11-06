@@ -1,0 +1,63 @@
+{% extends 'finance/base.html' %}
+{% block title %}Budgets · Spendnote{% endblock %}
+{% block content %}
+<h1 class="text-4xl font-bold bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent mb-2">Budgets</h1>
+<p class="text-gray-400 mb-6">Set and track your spending limits</p>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-4">
+  <div class="glass rounded-xl p-6 glow border border-gray-800">
+    <h2 class="font-semibold text-xl mb-4 text-gray-100">Create / Update Budget</h2>
+    {% if form.category.field.queryset.count == 0 %}
+      <div class="mb-4 p-3 glass border-l-4 border-yellow-500 rounded text-sm text-yellow-400">
+        ⚠️ You don't have any categories yet. <a href="{% url 'finance:category_manage' %}" class="underline font-medium text-yellow-300 hover:text-yellow-200">Create one first</a>.
+      </div>
+    {% endif %}
+    <form method="post" class="space-y-3">
+      {% csrf_token %}
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-sm font-medium mb-1 text-gray-300">Category</label>
+          <select name="category" class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-gray-100 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-50" required>
+            <option value="">Select category</option>
+            {% for cat in form.category.field.queryset %}
+              <option value="{{ cat.id }}">{{ cat.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1 text-gray-300">Limit</label>
+          <input type="number" name="limit_amount" step="0.01" class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-gray-100 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-50" placeholder="0.00" required>
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1 text-gray-300">Start</label>
+          <input type="date" name="start_date" class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-gray-100 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-50" required>
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1 text-gray-300">End</label>
+          <input type="date" name="end_date" class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-gray-100 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-50" required>
+        </div>
+      </div>
+      <button class="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white rounded-lg px-6 py-3 font-medium transition-all duration-200 glow">Save Budget</button>
+    </form>
+  </div>
+
+  <div class="glass rounded-xl p-6 glow border border-gray-800">
+    <h2 class="font-semibold text-xl mb-4 text-gray-100">Your Budgets</h2>
+    <div class="space-y-3">
+      {% for b, spent, pct, active in budget_rows %}
+        <div class="p-4 rounded-lg glass border {% if active %}border-indigo-500 glow{% else %}border-gray-700{% endif %}">
+          <div class="flex justify-between text-sm">
+            <div class="font-medium text-gray-200">{{ b.category.name }} <span class="text-gray-500 text-xs">({{ b.start_date }} → {{ b.end_date }})</span></div>
+              <div class="text-gray-300">₹{{ spent|floatformat:2 }} / <span class="{% if spent > b.limit_amount %}text-red-400{% else %}text-green-400{% endif %}">₹{{ b.limit_amount|floatformat:2 }}</span></div>
+          </div>
+          <div class="w-full bg-gray-800 rounded-full h-3 mt-2">
+            <div class="{% if active %}bg-gradient-to-r from-indigo-500 to-purple-500{% else %}bg-gray-600{% endif %} h-3 rounded-full transition-all duration-500" style="width: {{ pct }}%"></div>
+          </div>
+        </div>
+      {% empty %}
+        <div class="text-gray-500">No budgets yet.</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

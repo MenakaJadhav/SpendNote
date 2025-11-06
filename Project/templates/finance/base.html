@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Spendnote{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  {% block head %}{% endblock %}
+  <style>
+    body {
+      background: linear-gradient(135deg, #0f0f0f 0%, #1a1a1a 100%);
+      min-height: 100vh;
+    }
+    .glass {
+      background: rgba(30, 30, 30, 0.8);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .glow {
+      box-shadow: 0 0 20px rgba(99, 102, 241, 0.3);
+    }
+  </style>
+</head>
+<body class="bg-black text-gray-100">
+  <div class="min-h-screen flex">
+    <!-- Sidebar -->
+      <aside class="w-64 glass text-gray-100 p-6 space-y-4 fixed inset-y-0 left-0 border-r border-gray-800">
+  <div class="text-2xl font-bold bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">₹ Spendnote</div>
+        <nav class="space-y-1">
+          <a class="block px-4 py-3 rounded-lg hover:bg-gradient-to-r hover:from-indigo-600 hover:to-purple-600 transition-all duration-200 hover:glow" href="{% url 'finance:dashboard' %}">📊 Dashboard</a>
+          <a class="block px-4 py-3 rounded-lg hover:bg-gradient-to-r hover:from-indigo-600 hover:to-purple-600 transition-all duration-200 hover:glow" href="{% url 'finance:expense_list' %}">💸 Expenses</a>
+          <a class="block px-4 py-3 rounded-lg hover:bg-gradient-to-r hover:from-indigo-600 hover:to-purple-600 transition-all duration-200 hover:glow" href="{% url 'finance:budget_list' %}">🎯 Budgets</a>
+          <a class="block px-4 py-3 rounded-lg hover:bg-gradient-to-r hover:from-indigo-600 hover:to-purple-600 transition-all duration-200 hover:glow" href="{% url 'finance:category_manage' %}">🏷️ Categories</a>
+          <a class="block px-4 py-3 rounded-lg hover:bg-gradient-to-r hover:from-indigo-600 hover:to-purple-600 transition-all duration-200 hover:glow" href="{% url 'finance:import_csv' %}">📥 Import</a>
+          <a class="block px-4 py-3 rounded-lg hover:bg-gradient-to-r hover:from-indigo-600 hover:to-purple-600 transition-all duration-200 hover:glow" href="{% url 'finance:export_csv' %}">📤 Export</a>
+          <a class="block px-4 py-3 rounded-lg hover:bg-gradient-to-r hover:from-indigo-600 hover:to-purple-600 transition-all duration-200 hover:glow" href="/admin/">⚙️ Admin</a>
+      </nav>
+      <div class="absolute bottom-6 left-6 right-6">
+        {% if user.is_authenticated %}
+            <div class="mb-3 text-sm text-gray-400">Welcome back</div>
+            <div class="mb-3 text-lg font-semibold bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">{{ user.username }}</div>
+            <a href="{% url 'finance:logout' %}" class="block bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white rounded-lg px-4 py-3 text-center font-medium transition-all duration-200 glow">Logout</a>
+        {% else %}
+            <div class="flex flex-col gap-2">
+              <a href="{% url 'login' %}" class="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white rounded-lg px-4 py-3 text-center font-medium transition-all duration-200 glow">Login</a>
+              <a href="{% url 'finance:signup' %}" class="bg-gray-800 hover:bg-gray-700 text-white rounded-lg px-4 py-3 text-center font-medium transition-all duration-200 border border-gray-700">Sign Up</a>
+          </div>
+        {% endif %}
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="flex-1 ml-64 p-8 space-y-6">
+      {% if messages %}
+        <div class="space-y-2">
+          {% for m in messages %}
+              <div class="p-4 rounded-lg glass {% if m.tags == 'success' %}border-l-4 border-green-500 text-green-400{% else %}border-l-4 border-red-500 text-red-400{% endif %}">{{ m }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</body>
+</html>
